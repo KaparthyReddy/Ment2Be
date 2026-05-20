@@ -24,7 +24,7 @@ const UserSchema = new mongoose.Schema(
     karmaPoints: { type: Number, default: 0 },
     connectionsCount: { type: Number, default: 0 },
     resetPasswordToken: { type: String, default: null },
-    resetPasswordExpires: { type: Date, default: null }
+    resetPasswordExpires: { type: Date, default: null },
     savedMentors: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }]
   },
   { timestamps: true }
