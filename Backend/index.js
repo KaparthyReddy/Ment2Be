@@ -35,6 +35,7 @@ import dotenv from "dotenv"
 import { validateEnv } from './config/env.js';
 import errorMiddleware from './middleware/error.middleware.js';
 import { startCronJobs } from './utils/cron.js';
+import favouritesRouter from './routes/favourites.routes.js';
 
 dotenv.config()
 validateEnv();
@@ -158,6 +159,7 @@ app.use('/api/mentor-availability', availabilityRouter);
 app.use('/api/free-trial', freeTrialRouter);
 app.use('/api/categories', categoryRouter);
 app.use('/api/ai', aiRouter);
+app.use('/api/favourites', favouritesRouter);
 app.use('/api/debug', debugRouter);
 app.use('/api/connections', connectionRouter);
 app.use('/api/journal', journalRouter);

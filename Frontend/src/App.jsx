@@ -42,6 +42,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import AchievementGalleryPage from './pages/AchievementGalleryPage';
 import { AchievementNotifier } from './components/AchievementToast';
 import { useTheme } from './hooks/useTheme';
+import SavedMentorsPage from './pages/SavedMentorsPage';
 
 function App() {
   const location = useLocation();
@@ -101,12 +102,15 @@ function App() {
         <Route path="/mentor/journal" element={<MentorJournalPage />} />
         <Route path="/mentor/students" element={<ConnectedStudents />} />
 
+        <Route path="/saved-mentors" element={<SavedMentorsPage />} />
+
         {/* Testing Route */}
         <Route path="/karma-test" element={<KarmaTest />} />
         <Route path="/achievements" element={<AchievementGalleryPage />} />
 
         {/* 404 */}
         <Route path="*" element={<NotFoundPage />} />
+
       </Routes>
       <ScrollToTop />
     </>

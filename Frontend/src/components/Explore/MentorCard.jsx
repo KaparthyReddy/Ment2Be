@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiStar, FiGift } from 'react-icons/fi';
-
+import { FiStar, FiGift, FiHeart } from 'react-icons/fi';
+import { AiFillHeart } from 'react-icons/ai';
 const MentorCard = ({ mentor }) => {
   const navigate = useNavigate();
   const [mentorStats, setMentorStats] = useState({
     mentoredStudents: 0,
     totalSessions: 0
   });
+  const [isSaved, setIsSaved] = useState(false);
+  const [savingLoading, setSavingLoading] = useState(false);
 
   useEffect(() => {
     const fetchMentorStats = async () => {
@@ -53,6 +55,43 @@ const MentorCard = ({ mentor }) => {
 
     fetchMentorStats();
   }, [mentor.id]);
+
+  // Check if this mentor is already saved
+  useEffect(() => {
+    const checkSaved = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token || !mentor.id) return;
+        const res = await fetch(
+          `http://localhost:4000/api/favourites/check/${mentor.id}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const data = await res.json();
+        if (data.success) setIsSaved(data.saved);
+      } catch (e) {
+        console.error('[MentorCard] checkSaved error:', e);
+      }
+    };
+    checkSaved();
+  }, [mentor.id]);
+
+  const handleToggleSave = async (e) => {
+    e.stopPropagation(); // prevent card click navigation
+    try {
+      setSavingLoading(true);
+      const token = localStorage.getItem('token');
+      const res = await fetch(
+        `http://localhost:4000/api/favourites/toggle/${mentor.id}`,
+        { method: 'POST', headers: { Authorization: `Bearer ${token}` } }
+      );
+      const data = await res.json();
+      if (data.success) setIsSaved(data.saved);
+    } catch (e) {
+      console.error('[MentorCard] toggleSave error:', e);
+    } finally {
+      setSavingLoading(false);
+    }
+  };
 
   const handleCardClick = () => {
     navigate(`/mentor-profile?mentor=${encodeURIComponent(mentor.name)}&mentorId=${mentor.id}`);
@@ -102,9 +141,23 @@ const MentorCard = ({ mentor }) => {
                 <p className="text-sm text-gray-400">{mentor.companies}</p>
                 <p className="text-xs text-gray-500 mt-1">{mentor.experience}</p>
               </div>
-              <div className="flex items-center shrink-0 ml-2 bg-[#535353] text-white text-sm font-medium px-2 py-1 rounded">
-                <FiStar className="text-white mr-1" />
-                {Number(mentor.rating || mentor.averageRating || 0).toFixed(1)} ({mentor.ratedCount || mentor.totalReviews || 0})
+              <div className="flex items-center gap-2 shrink-0 ml-2">
+                <button
+                  onClick={handleToggleSave}
+                  disabled={savingLoading}
+                  className="p-1.5 rounded-full hover:bg-gray-700 transition-colors"
+                  aria-label={isSaved ? 'Remove from favourites' : 'Save mentor'}
+                  title={isSaved ? 'Remove from favourites' : 'Save mentor'}
+                >
+                  {isSaved
+                    ? <AiFillHeart className="text-red-500" size={20} />
+                    : <FiHeart className="text-gray-400 hover:text-red-400" size={20} />
+                  }
+                </button>
+                <div className="flex items-center bg-[#535353] text-white text-sm font-medium px-2 py-1 rounded">
+                  <FiStar className="text-white mr-1" />
+                  {Number(mentor.rating || mentor.averageRating || 0).toFixed(1)} ({mentor.ratedCount || mentor.totalReviews || 0})
+                </div>
               </div>
             </div>
 
